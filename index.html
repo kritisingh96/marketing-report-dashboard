@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weekly Marketing Performance Dashboard</title>
+<meta name="description" content="Interactive weekly marketing performance dashboard on sample data: social and email KPIs, date ranges, platform filters and an auto written summary.">
+<link rel="stylesheet" href="theme.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+</head>
+<body>
+<div id="dash-root">
+<style>
+.rep{font-family:var(--font-anthropic-sans);color:var(--color-fg);max-width:1040px;margin:0 auto}
+.rep h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:4px 0 8px}
+.rep h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.eyebrow,.sub,.asof,.note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:0}
+.lede{font-size:var(--cds-font-size-heading);margin:0 0 6px}
+.card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);margin:var(--cds-gap-lg) 0}
+.controls{display:grid;gap:10px}
+.crow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.clbl{font-size:12px;color:var(--color-fg-muted);min-width:56px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font:inherit;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg);cursor:pointer}
+.pill.on{background:var(--color-fg);color:var(--color-bg);border-color:var(--color-fg)}
+.dl{font-size:13px;color:var(--color-fg-muted);display:flex;align-items:center;gap:6px}
+.din{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--color-border-line);border-radius:6px;background:var(--color-bg);color:var(--color-fg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-size:12px;padding:2px 10px;border-radius:999px;border:1px solid var(--color-border-line);background:var(--color-bg);color:var(--color-fg);cursor:pointer}
+.chead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:var(--cds-gap-md);margin-top:var(--cds-gap-sm)}
+.tile{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md)}
+.tile .lbl{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.tile .val{font-family:var(--font-anthropic-serif);font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
+.tile .chg{font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.tile .ctx{color:var(--color-fg-muted);font-size:11px}
+.good{color:var(--color-ok)}.bad{color:var(--color-bad)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-lg)}
+.chart{min-height:220px}
+.chartbox{position:relative}
+.tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);color:var(--cds-text-secondary);border-radius:6px;padding:6px 8px;font-size:12px;white-space:nowrap;z-index:2}
+.tip .b{font-weight:600;color:var(--color-fg)}
+.ax{font-size:var(--cds-font-size-caption);fill:var(--cds-text-secondary)}
+.ax.end{fill:var(--color-fg);font-weight:500}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--cds-text-secondary);margin-top:4px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.scroll{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.t th,.t td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.t th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.t .l{text-align:left}
+.t tr.pick{cursor:pointer}
+.t tr.pick.sel{background:var(--color-panel)}
+.t tr.pick.dim{opacity:.55}
+.brow{display:grid;grid-template-columns:90px 1fr 52px;gap:8px;align-items:center;margin:10px 0;cursor:pointer}
+.brow.dim{opacity:.45}
+.brow small{display:block;color:var(--color-fg-muted);font-size:11px}
+.bbar{height:16px;border-radius:3px}
+.bval{text-align:right;font-variant-numeric:tabular-nums}
+.sumlist{margin:8px 0 0;padding-left:18px}
+.sumlist li{margin:8px 0;line-height:1.45}
+.msg{color:var(--color-fg-muted);font-size:13px}
+section{margin-top:var(--cds-gap-xl)}
+details{margin-top:var(--cds-gap-xl);font-size:13px;color:var(--color-fg-muted)}
+@media print{.tip,.controls{display:none}}
+</style>
+<div class='rep'>
+<header>
+<p class='eyebrow'>Weekly report on sample data</p>
+<h1 id='title'>Weekly marketing performance</h1>
+<p class='lede'><span data-draw='lede' data-source='insights' data-field='text' data-row='0'>—</span></p>
+<p class='asof'>Showing <span data-draw='asof' data-source='kpis' data-field='start' data-row='0'>—</span>. <span id='cmp-yes'>Changes compare with the previous period of the same length.</span><span id='cmp-no' hidden>No earlier weeks exist for this range, so changes are not shown.</span> Every figure is sample data.</p>
+</header>
+<div class='card controls' id='controls'>
+<div class='crow'>
+<span class='clbl'>Period</span>
+<div class='pills' role='group' aria-label='Period presets'>
+<button type='button' class='pill' data-range='1'>Last week</button>
+<button type='button' class='pill' data-range='4'>Last 4 weeks</button>
+<button type='button' class='pill' data-range='8'>Last 8 weeks</button>
+<button type='button' class='pill' data-range='999'>All weeks</button>
+</div>
+<label class='dl'>From <input type='date' class='din' id='dfrom' data-draw='dfrom'></label>
+<label class='dl'>To <input type='date' class='din' id='dto' data-draw='dto'></label>
+</div>
+<div class='crow'>
+<span class='clbl'>Platform</span>
+<div class='pills' role='group' aria-label='Platform'>
+<button type='button' class='pill' data-platform=''>All</button>
+<button type='button' class='pill' data-platform='Instagram'>Instagram</button>
+<button type='button' class='pill' data-platform='Facebook'>Facebook</button>
+<button type='button' class='pill' data-platform='LinkedIn'>LinkedIn</button>
+</div>
+<button type='button' class='pill' id='resetbtn'>Reset all</button>
+</div>
+<div class='chips' data-draw='chips'></div>
+<p class='sub'>Dates snap to whole weeks, Monday to Sunday. Email is not split by platform. Click a week on any trend chart, a platform row or a content format to filter the page, and click it again to clear.</p>
+</div>
+<div class='card' id='summary'>
+<h2>Weekly summary</h2>
+<p class='sub'>Written automatically from the figures on this page, and it updates with every filter.</p>
+<ul class='sumlist' data-draw='summary' data-source='insights'></ul>
+</div>
+<section id='glance'>
+<h2>Selected period at a glance</h2>
+<div class='tiles'>
+<div class='tile'><div class='lbl'>Impressions</div><div class='val' data-draw='kpi' data-source='kpis' data-field='impressions' data-row='0' data-fmt='k'>—</div><div class='chg' data-draw='kpichg' data-source='kpis' data-field='impressions_chg' data-row='0' data-fmt='chgpct'>—</div><div class='ctx'><span data-draw='scope'>—</span></div></div>
+<div class='tile'><div class='lbl'>Engagement rate</div><div class='val' data-draw='kpi' data-source='kpis' data-field='eng_rate' data-row='0' data-fmt='pct1'>—</div><div class='chg' data-draw='kpichg' data-source='kpis' data-field='eng_rate_chg' data-row='0' data-fmt='pts'>—</div><div class='ctx'>engagements per impression</div></div>
+<div class='tile'><div class='lbl'>Link clicks</div><div class='val' data-draw='kpi' data-source='kpis' data-field='clicks' data-row='0' data-fmt='int'>—</div><div class='chg' data-draw='kpichg' data-source='kpis' data-field='clicks_chg' data-row='0' data-fmt='chgpct'>—</div><div class='ctx'><span data-draw='scope'>—</span></div></div>
+<div class='tile'><div class='lbl'>New followers</div><div class='val' data-draw='kpi' data-source='kpis' data-field='followers' data-row='0' data-fmt='int'>—</div><div class='chg' data-draw='kpichg' data-source='kpis' data-field='followers_chg' data-row='0' data-fmt='chgpct'>—</div><div class='ctx'><span data-draw='scope'>—</span></div></div>
+<div class='tile'><div class='lbl'>Email open rate</div><div class='val' data-draw='kpi' data-source='kpis' data-field='open_rate' data-row='0' data-fmt='pct1'>—</div><div class='chg' data-draw='kpichg' data-source='kpis' data-field='open_rate_chg' data-row='0' data-fmt='pts'>—</div><div class='ctx'>all email, opens per delivered</div></div>
+<div class='tile'><div class='lbl'>Email click rate</div><div class='val' data-draw='kpi' data-source='kpis' data-field='click_rate' data-row='0' data-fmt='pct2'>—</div><div class='chg' data-draw='kpichg' data-source='kpis' data-field='click_rate_chg' data-row='0' data-fmt='pts'>—</div><div class='ctx'>all email, clicks per delivered</div></div>
+<div class='tile'><div class='lbl'>Email revenue</div><div class='val' data-draw='kpi' data-source='kpis' data-field='revenue' data-row='0' data-fmt='usd'>—</div><div class='chg' data-draw='kpichg' data-source='kpis' data-field='revenue_chg' data-row='0' data-fmt='chgpct'>—</div><div class='ctx'>all email, sales from clicks</div></div>
+</div>
+</section>
+<section id='platforms'>
+<h2>Results by platform</h2>
+<p class='sub'>Click a row to filter the whole page to that platform.</p>
+<div class='scroll'><table class='t' data-source='platform_period' data-row-key='platform'><thead><tr><th class='l' data-field='platform'>Platform</th><th data-field='posts'>Posts</th><th data-field='impressions'>Impressions</th><th data-field='eng_rate'>Engagement rate</th><th data-field='eng_chg'>Vs previous period</th><th data-field='clicks'>Link clicks</th><th data-field='followers'>New followers</th></tr></thead><tbody data-draw='tbody' data-pick='platform' data-cols='platform:text,posts:int,impressions:k,eng_rate:pct1,eng_chg:pts,clicks:int,followers:int'></tbody></table></div>
+</section>
+<section id='trends'>
+<h2>Weekly trends</h2>
+<p class='sub'>The shaded band marks the selected period. Click a week to zoom the page to it.</p>
+<div class='grid2'>
+<div>
+<div class='chead'><h3 class='sub' id='h-trend'>Weekly trend, <span data-draw='scope'>—</span></h3>
+<select class='dash-select' id='metricsel' aria-label='Metric for the weekly trend'>
+<option value='impressions'>Impressions</option>
+<option value='engagements'>Engagements</option>
+<option value='clicks'>Link clicks</option>
+<option value='followers'>New followers</option>
+<option value='eng_rate'>Engagement rate</option>
+</select></div>
+<div class='chart' data-draw='line' data-metric='true' data-source='weekly_totals' data-x='week_start'>—</div>
+</div>
+<div><div class='chead'><h3 class='sub' id='h-eng'>Engagement rate by platform</h3></div><div class='chart' data-draw='line' data-source='platform_trend' data-x='week_start' data-y='eng_rate' data-series='platform' data-fmt='pct1' data-label='Line chart of weekly engagement rate for each platform'>—</div></div>
+</div>
+</section>
+<section id='content'>
+<h2>What content works</h2>
+<div class='grid2'>
+<div><div class='chead'><h3 class='sub' id='h-format'>Engagement rate by content format</h3></div><p class='sub'>Click a format to filter the top posts.</p><div class='chart' data-draw='formatbars' data-source='format_perf'>—</div></div>
+<div>
+<div class='chead'><h3 class='sub' id='h-top'>Top five posts in the period</h3>
+<select class='dash-select' id='ranksel' aria-label='Rank top posts by'>
+<option value='engagements'>By engagements</option>
+<option value='eng_rate'>By engagement rate</option>
+<option value='impressions'>By impressions</option>
+</select></div>
+<div class='scroll'><table class='t' data-source='top_posts' data-row-key='post_id'><thead><tr><th class='l' data-field='post_id'>Post</th><th class='l' data-field='post_date'>Date</th><th class='l' data-field='platform'>Platform</th><th class='l' data-field='format'>Format</th><th data-field='impressions'>Impressions</th><th data-field='engagements'>Engagements</th><th data-field='eng_rate'>Rate</th></tr></thead><tbody data-draw='tbody' data-cols='post_id:text,post_date:date,platform:text,format:text,impressions:k,engagements:int,eng_rate:pct1'></tbody></table></div></div>
+</div>
+</section>
+<section id='email'>
+<h2>Email</h2>
+<div class='grid2'>
+<div><div class='chead'><h3 class='sub' id='h-open'>Open rate by week</h3></div><div class='chart' data-draw='line' data-source='weekly_email' data-x='week_start' data-y='open_rate' data-fmt='pct1' data-zero='false' data-label='Line chart of weekly email open rate'>—</div></div>
+<div><div class='chead'><h3 class='sub' id='h-click'>Click rate by week</h3></div><div class='chart' data-draw='line' data-source='weekly_email' data-x='week_start' data-y='click_rate' data-fmt='pct2' data-zero='false' data-label='Line chart of weekly email click rate'>—</div></div>
+</div>
+<h3 class='sub' id='h-sends' style='margin-top:16px'>Latest six sends in the selected period</h3>
+<div class='scroll'><table class='t' data-source='email_recent' data-row-key='campaign_id'><thead><tr><th class='l' data-field='campaign_id'>Send</th><th class='l' data-field='send_date'>Date</th><th class='l' data-field='campaign'>Campaign</th><th class='l' data-field='type'>Type</th><th data-field='delivered'>Delivered</th><th data-field='open_rate'>Open rate</th><th data-field='click_rate'>Click rate</th><th data-field='revenue'>Revenue</th></tr></thead><tbody data-draw='tbody' data-cols='campaign_id:text,send_date:date,campaign:text,type:text,delivered:int,open_rate:pct1,click_rate:pct2,revenue:usd'></tbody></table></div>
+</section>
+<details id='notes'>
+<summary>Definitions and notes</summary>
+<p>Impressions are the times a post was shown. Engagement rate is engagements divided by impressions. Email open rate is opens divided by delivered emails, and click rate is clicks divided by delivered emails.</p>
+<p>Every filter works on whole weeks. The previous period is the run of weeks of the same length just before the selected one, and changes are hidden when there are not enough earlier weeks.</p>
+<p>The weekly summary is written by fixed rules in this page from the same figures, so it always matches the numbers. No language model is called here. Passing the same weekly table to a model is the natural next step.</p>
+<p>All data is sample data generated for demonstration. It does not describe a real business.</p>
+</details>
+</div>
+
+</div>
+<p class="site-foot">Sample data generated for demonstration. Source code and data are in this repository.</p>
+<script src="runtime.js"></script>
+<script>
+const parse = d3.utcParse('%Y-%m-%d');
+const iso = d3.utcFormat('%Y-%m-%d');
+const fDay = d3.utcFormat('%b %-d');
+const FMT = {
+  text: v => v,
+  date: v => fDay(parse(v)),
+  k: n => d3.format('.3~s')(n),
+  int: d3.format(',.0f'),
+  pct1: d3.format('.1%'),
+  pct2: d3.format('.2%'),
+  usd: d3.format('$,.0f'),
+  chgpct: d3.format('+.1%'),
+  pts: v => { const a = Math.abs(v * 100).toFixed(1); return (a === '0.0' ? '' : (v >= 0 ? '+' : '−')) + a + ' pts'; }
+};
+const METRIC_FMT = {impressions: 'k', engagements: 'k', clicks: 'int', followers: 'int', eng_rate: 'pct1'};
+const METRIC_NAME = {impressions: 'impressions', engagements: 'engagements', clicks: 'link clicks', followers: 'new followers', eng_rate: 'engagement rate'};
+
+function period(weeks, p) {
+  const ws = Array.from(new Set(weeks)).sort();
+  const n = ws.length;
+  const end = w => iso(d3.utcDay.offset(parse(w), 6));
+  let i0 = -1, i1 = -1;
+  if (p.range === 'custom') {
+    i0 = ws.findIndex(w => end(w) >= p.from);
+    const j = ws.slice().reverse().findIndex(w => w <= p.to);
+    i1 = j < 0 ? -1 : n - 1 - j;
+    if (i0 < 0 || i1 < 0 || i1 < i0) return {cur: [], prev: [], end: ''};
+  } else {
+    const k = Math.max(1, Math.min(+p.range || 4, n));
+    i1 = n - 1;
+    i0 = n - k;
+  }
+  const len = i1 - i0 + 1;
+  return {cur: ws.slice(i0, i1 + 1), prev: i0 - len >= 0 ? ws.slice(i0 - len, i0) : [], end: end(ws[i1])};
+}
+
+dash.calc('weekly_totals', {
+  inputs: ['social_weekly'],
+  title: 'Weekly social totals',
+  description: 'Platforms added together for each week (or one platform when filtered), with engagement rate.',
+  fn: (social) => {
+    const p = dash.params();
+    const rows = p.platform ? social.filter(d => d.platform === p.platform) : social;
+    return Array.from(d3.group(rows, d => d.week_start), ([week, v]) => {
+      const impressions = d3.sum(v, d => +d.impressions), engagements = d3.sum(v, d => +d.engagements);
+      return {week_start: week, impressions, engagements, clicks: d3.sum(v, d => +d.link_clicks), followers: d3.sum(v, d => +d.new_followers), posts: d3.sum(v, d => +d.posts), eng_rate: engagements / impressions};
+    }).sort((a, b) => d3.ascending(a.week_start, b.week_start));
+  }
+});
+
+dash.calc('platform_trend', {
+  inputs: ['social_weekly'],
+  title: 'Engagement rate by platform and week',
+  description: 'Engagements divided by impressions for each platform and week, limited to one platform when filtered.',
+  fn: (social) => {
+    const p = dash.params();
+    return social.filter(d => !p.platform || d.platform === p.platform).map(d => ({week_start: d.week_start, platform: d.platform, impressions: +d.impressions, eng_rate: d.engagements / d.impressions})).sort((a, b) => d3.ascending(a.week_start, b.week_start) || d3.ascending(a.platform, b.platform));
+  }
+});
+
+dash.calc('weekly_email', {
+  inputs: ['email_campaigns'],
+  title: 'Weekly email totals',
+  description: 'Sends in each week added together, with open and click rates.',
+  fn: (email) => Array.from(d3.group(email, d => d.week_start), ([week, v]) => {
+    const delivered = d3.sum(v, d => +d.delivered), opens = d3.sum(v, d => +d.opens), clicks = d3.sum(v, d => +d.clicks);
+    return {week_start: week, campaigns: v.length, delivered, opens, clicks, revenue: d3.sum(v, d => +d.revenue), open_rate: opens / delivered, click_rate: clicks / delivered};
+  }).sort((a, b) => d3.ascending(a.week_start, b.week_start))
+});
+
+dash.calc('kpis', {
+  inputs: ['weekly_totals', 'weekly_email'],
+  title: 'Selected period against the period before',
+  description: 'Social and email results for the selected weeks, with the change from the previous period of the same length.',
+  fn: (social, email) => {
+    const per = period(social.map(d => d.week_start), dash.params());
+    if (!per.cur.length) return [];
+    const pick = (rows, weeks) => { const set = new Set(weeks); return rows.filter(d => set.has(d.week_start)); };
+    const soc = ws => { const r = pick(social, ws), impressions = d3.sum(r, d => d.impressions), engagements = d3.sum(r, d => d.engagements); return {impressions, clicks: d3.sum(r, d => d.clicks), followers: d3.sum(r, d => d.followers), eng_rate: engagements / impressions}; };
+    const em = ws => { const r = pick(email, ws), delivered = d3.sum(r, d => d.delivered); return {open_rate: d3.sum(r, d => d.opens) / delivered, click_rate: d3.sum(r, d => d.clicks) / delivered, revenue: d3.sum(r, d => d.revenue)}; };
+    const has = per.prev.length > 0;
+    const c = soc(per.cur), e = em(per.cur), pc = has ? soc(per.prev) : null, pe = has ? em(per.prev) : null;
+    const rel = (a, b) => has ? (a - b) / b : null, dif = (a, b) => has ? a - b : null;
+    return [{start: per.cur[0], end: per.end, weeks: per.cur.length, has_prev: has ? 1 : 0, impressions: c.impressions, impressions_chg: has ? rel(c.impressions, pc.impressions) : null, eng_rate: c.eng_rate, eng_rate_chg: has ? dif(c.eng_rate, pc.eng_rate) : null, clicks: c.clicks, clicks_chg: has ? rel(c.clicks, pc.clicks) : null, followers: c.followers, followers_chg: has ? rel(c.followers, pc.followers) : null, open_rate: e.open_rate, open_rate_chg: has ? dif(e.open_rate, pe.open_rate) : null, click_rate: e.click_rate, click_rate_chg: has ? dif(e.click_rate, pe.click_rate) : null, revenue: e.revenue, revenue_chg: has ? rel(e.revenue, pe.revenue) : null}];
+  }
+});
+
+dash.calc('platform_period', {
+  inputs: ['social_weekly'],
+  title: 'Platform results for the selected period',
+  description: 'Each platform over the selected weeks with its change in engagement rate from the previous period.',
+  fn: (social) => {
+    const per = period(social.map(d => d.week_start), dash.params());
+    if (!per.cur.length) return [];
+    const cur = new Set(per.cur), prev = new Set(per.prev);
+    const agg = rows => { const i = d3.sum(rows, d => +d.impressions); return {i, rate: d3.sum(rows, d => +d.engagements) / i}; };
+    return Array.from(d3.group(social.filter(d => cur.has(d.week_start)), d => d.platform), ([platform, v]) => {
+      const a = agg(v), b = prev.size ? agg(social.filter(d => d.platform === platform && prev.has(d.week_start))) : null;
+      return {platform, posts: d3.sum(v, d => +d.posts), impressions: a.i, eng_rate: a.rate, eng_chg: b ? a.rate - b.rate : null, clicks: d3.sum(v, d => +d.link_clicks), followers: d3.sum(v, d => +d.new_followers)};
+    }).sort((a, b) => d3.descending(a.impressions, b.impressions));
+  }
+});
+
+dash.calc('format_perf', {
+  inputs: ['posts'],
+  title: 'Engagement by content format',
+  description: 'Posts in the selected weeks (and platform) grouped by format, with engagement rate and share of posts.',
+  fn: (posts) => {
+    const p = dash.params();
+    const cur = new Set(period(posts.map(d => d.week_start), p).cur);
+    const recent = posts.filter(d => cur.has(d.week_start) && (!p.platform || d.platform === p.platform));
+    return Array.from(d3.group(recent, d => d.format), ([format, v]) => {
+      const imp = d3.sum(v, d => +d.impressions), eng = d3.sum(v, d => +d.engagements);
+      return {format, posts: v.length, share_of_posts: v.length / recent.length, impressions: imp, eng_rate: eng / imp};
+    }).sort((a, b) => d3.descending(a.eng_rate, b.eng_rate));
+  }
+});
+
+dash.calc('top_posts', {
+  inputs: ['posts'],
+  title: 'Top posts in the selected period',
+  description: 'The five best posts in the selected weeks, filtered by platform and format and ranked by the chosen measure.',
+  fn: (posts) => {
+    const p = dash.params();
+    const cur = new Set(period(posts.map(d => d.week_start), p).cur);
+    const key = p.rank === 'eng_rate' || p.rank === 'impressions' ? p.rank : 'engagements';
+    return posts.filter(d => cur.has(d.week_start) && (!p.platform || d.platform === p.platform) && (!p.format || d.format === p.format)).map(d => ({post_id: d.post_id, post_date: d.post_date, platform: d.platform, format: d.format, topic: d.topic, impressions: +d.impressions, engagements: +d.engagements, eng_rate: d.engagements / d.impressions})).sort((a, b) => d3.descending(a[key], b[key])).slice(0, 5);
+  }
+});
+
+dash.calc('email_recent', {
+  inputs: ['email_campaigns'],
+  title: 'Latest email sends in the selected period',
+  description: 'Up to six latest sends in the selected weeks with open rate, click rate and revenue.',
+  fn: (email) => {
+    const cur = new Set(period(email.map(d => d.week_start), dash.params()).cur);
+    return email.filter(d => cur.has(d.week_start)).map(d => ({campaign_id: d.campaign_id, send_date: d.send_date, campaign: d.campaign, type: d.type, delivered: +d.delivered, open_rate: d.opens / d.delivered, click_rate: d.clicks / d.delivered, revenue: +d.revenue})).sort((a, b) => d3.descending(a.send_date, b.send_date)).slice(0, 6);
+  }
+});
+
+dash.calc('insights', {
+  inputs: ['kpis', 'platform_period', 'format_perf', 'email_recent'],
+  title: 'Weekly summary text',
+  description: 'Plain language findings written by fixed rules from the figures for the selected period.',
+  fn: (kpis, platforms, formats, sends) => {
+    if (!kpis.length) return [];
+    const k = kpis[0], p = dash.params(), pct = d3.format('.1%'), usd = d3.format('$,.0f');
+    const day = d3.utcFormat('%b %-d'), pr = d3.utcParse('%Y-%m-%d');
+    const pts = v => Math.abs(v * 100).toFixed(1) + ' points';
+    const span = day(pr(k.start)) + ' to ' + day(pr(k.end));
+    const before = k.weeks === 1 ? 'the week before' : 'the ' + k.weeks + ' weeks before';
+    const lines = [];
+    lines.push(['Headline', 'From ' + span + ', ' + (p.platform || 'social') + ' reached ' + d3.format('.3~s')(k.impressions) + ' impressions' + (k.has_prev ? ', ' + (k.impressions_chg >= 0 ? 'up ' : 'down ') + pct(Math.abs(k.impressions_chg)) + ' on ' + before : '') + '. Engagement rate was ' + pct(k.eng_rate) + (k.has_prev ? (Math.abs(k.eng_rate_chg) < 0.0005 ? ', essentially flat.' : ', ' + pts(k.eng_rate_chg) + (k.eng_rate_chg >= 0 ? ' higher.' : ' lower.')) : '.')]);
+    if (platforms.length > 1) {
+      const best = d3.greatest(platforms, d => d.eng_rate), worst = d3.least(platforms, d => d.eng_rate);
+      lines.push(['Platforms', best.platform + ' had the strongest engagement rate at ' + pct(best.eng_rate) + '. ' + worst.platform + ' was lowest at ' + pct(worst.eng_rate) + (worst.eng_chg == null ? '.' : ' and ' + (worst.eng_chg >= 0 ? 'gained ' : 'lost ') + pts(worst.eng_chg) + ' on the previous period.')]);
+    }
+    if (formats.length > 1) {
+      const top = formats[0], low = formats[formats.length - 1];
+      lines.push(['Content', top.format + ' posts earned the best engagement rate' + (p.platform ? ' on ' + p.platform : '') + ' at ' + pct(top.eng_rate) + ', about ' + (top.eng_rate / low.eng_rate).toFixed(1) + ' times the rate of ' + low.format + ' posts.']);
+    }
+    if (sends.length) {
+      const star = d3.greatest(sends, d => d.revenue);
+      lines.push(['Email', 'Open rate was ' + pct(k.open_rate) + (k.has_prev ? ', ' + (k.open_rate_chg >= 0 ? 'up ' : 'down ') + pts(k.open_rate_chg) : '') + ', and click rate was ' + d3.format('.2%')(k.click_rate) + '. Email brought in ' + usd(k.revenue) + ' in sales, and ' + star.campaign + ' was the top earner among the latest sends.']);
+    }
+    if (formats.length > 1) {
+      const top = formats[0];
+      lines.push(['Next step', top.format + ' posts were only ' + pct(top.share_of_posts) + ' of posts in this period, so test adding more of them next week.']);
+    }
+    return lines.map(([label, text], i) => ({n: i, label, text}));
+  }
+});
+
+function st(id) {
+  return dash.data(id);
+}
+
+function toggleParam(name, value) {
+  dash.setParams({[name]: dash.params()[name] === value ? '' : value});
+}
+
+function tipFor(box) {
+  const t = document.createElement('div');
+  t.className = 'tip';
+  t.hidden = true;
+  box.appendChild(t);
+  return {
+    show(lines, x, y) {
+      t.replaceChildren();
+      lines.forEach(l => { const d = document.createElement('div'); d.textContent = l.text; if (l.strong) d.className = 'b'; t.appendChild(d); });
+      t.hidden = false;
+      const w = t.offsetWidth, h = t.offsetHeight;
+      t.style.left = Math.max(0, Math.min(x + 12, box.clientWidth - w)) + 'px';
+      t.style.top = Math.max(0, y - h - 8) + 'px';
+    },
+    hide() { t.hidden = true; }
+  };
+}
+
+document.querySelectorAll('[data-range]').forEach(b => b.addEventListener('click', () => dash.setParams({range: b.dataset.range, from: '', to: ''})));
+document.querySelectorAll('[data-platform]').forEach(b => b.addEventListener('click', () => dash.setParams({platform: b.dataset.platform})));
+const resetBtn = document.getElementById('resetbtn');
+if (resetBtn) resetBtn.addEventListener('click', () => dash.resetParams());
+const metricSel = document.getElementById('metricsel');
+if (metricSel) metricSel.addEventListener('change', () => dash.setParams({metric: metricSel.value}));
+const rankSel = document.getElementById('ranksel');
+if (rankSel) rankSel.addEventListener('change', () => dash.setParams({rank: rankSel.value}));
+
+function syncDates() {
+  const f = document.getElementById('dfrom'), t = document.getElementById('dto'), k = dash.data('kpis');
+  if (!f || !t || k.status !== 'ok' || !k.data[0]) return;
+  if (document.activeElement !== f) f.value = k.data[0].start;
+  if (document.activeElement !== t) t.value = k.data[0].end;
+}
+function applyDates() {
+  const f = document.getElementById('dfrom'), t = document.getElementById('dto');
+  if (!f || !t || !f.value || !t.value || !f.validity.valid || !t.validity.valid) return;
+  dash.setParams({range: 'custom', from: f.value, to: t.value});
+}
+['dfrom', 'dto'].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('change', applyDates);
+  el.addEventListener('blur', syncDates);
+});
+
+dash.onData(() => {
+  const p = dash.params();
+  document.querySelectorAll('[data-range]').forEach(b => { const on = p.range === b.dataset.range; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  document.querySelectorAll('[data-platform]').forEach(b => { const on = (p.platform || '') === b.dataset.platform; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  if (metricSel && document.activeElement !== metricSel) metricSel.value = p.metric || 'impressions';
+  if (rankSel && document.activeElement !== rankSel) rankSel.value = p.rank || 'engagements';
+  const k = dash.data('kpis'), row = k.status === 'ok' && k.data[0];
+  const yes = document.getElementById('cmp-yes'), no = document.getElementById('cmp-no');
+  if (yes) yes.hidden = !(row && row.has_prev);
+  if (no) no.hidden = !(row && !row.has_prev);
+  syncDates();
+});
+
+dash.draw('dfrom', el => {
+  const w = st('weekly_email');
+  if (w.status !== 'ok' || !w.data.length) return;
+  const ws = w.data.map(d => d.week_start).sort();
+  el.min = ws[0];
+  el.max = iso(d3.utcDay.offset(parse(ws[ws.length - 1]), 6));
+});
+dash.draw('dto', el => {
+  const w = st('weekly_email');
+  if (w.status !== 'ok' || !w.data.length) return;
+  const ws = w.data.map(d => d.week_start).sort();
+  el.min = ws[0];
+  el.max = iso(d3.utcDay.offset(parse(ws[ws.length - 1]), 6));
+});
+
+dash.draw('chips', el => {
+  const p = dash.params(), items = [];
+  if (p.platform) items.push(['Platform: ' + p.platform, {platform: ''}]);
+  if (p.format) items.push(['Format: ' + p.format, {format: ''}]);
+  if (p.range === 'custom') items.push(['Custom dates', {range: '4', from: '', to: ''}]);
+  el.replaceChildren(...items.map(([label, patch]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.textContent = label + ' ×';
+    b.setAttribute('aria-label', 'Clear ' + label);
+    b.addEventListener('click', () => dash.setParams(patch));
+    return b;
+  }));
+});
+
+dash.draw('scope', el => {
+  const p = dash.params();
+  el.textContent = p.platform ? p.platform + ' only' : 'all platforms';
+});
+
+dash.draw('lede', el => {
+  const s = st('insights');
+  if (s.status !== 'ok') { el.textContent = '—'; return; }
+  el.textContent = s.data[0] ? s.data[0].text : 'No weeks fall inside this date range. Pick dates that overlap the data.';
+});
+
+dash.draw('asof', el => {
+  const s = st('kpis');
+  if (s.status !== 'ok' || !s.data[0]) { el.textContent = '—'; return; }
+  const a = parse(s.data[0].start), b = parse(s.data[0].end);
+  el.textContent = fDay(a) + ' to ' + fDay(b) + ', ' + b.getUTCFullYear();
+});
+
+dash.draw('summary', ul => {
+  const s = st('insights');
+  if (s.status !== 'ok') { ul.replaceChildren(); return; }
+  ul.replaceChildren(...s.data.slice(1).map((r, i) => {
+    const li = document.createElement('li');
+    const b = document.createElement('strong');
+    b.textContent = r.label + '. ';
+    const sp = document.createElement('span');
+    sp.textContent = r.text;
+    sp.dataset.source = 'insights';
+    sp.dataset.field = 'text';
+    sp.dataset.row = String(i + 1);
+    li.append(b, sp);
+    return li;
+  }));
+});
+
+dash.draw('kpi', el => {
+  const s = st('kpis');
+  const r = s.status === 'ok' && s.data[0];
+  el.classList.toggle('dash-skeleton', s.status === 'loading');
+  el.textContent = r ? FMT[el.dataset.fmt](+r[el.dataset.field]) : (s.status === 'error' ? 'n/a' : '—');
+});
+
+dash.draw('kpichg', el => {
+  const s = st('kpis');
+  const r = s.status === 'ok' && s.data[0];
+  if (!r) { el.textContent = s.status === 'error' ? 'n/a' : '—'; return; }
+  const raw = r[el.dataset.field];
+  if (raw == null) { el.textContent = 'n/a'; el.classList.remove('good', 'bad'); return; }
+  const v = +raw;
+  el.textContent = FMT[el.dataset.fmt](v);
+  const flat = Math.abs(v * (el.dataset.fmt === 'chgpct' ? 100 : 100)).toFixed(1) === '0.0';
+  el.classList.toggle('good', v >= 0 && !flat);
+  el.classList.toggle('bad', v < 0 && !flat);
+});
+
+dash.draw('tbody', tb => {
+  const t = tb.closest('table'), s = st(t.dataset.source);
+  const cols = tb.dataset.cols.split(',').map(c => c.split(':'));
+  const pick = tb.dataset.pick, cur = dash.params()[pick] || '';
+  if (s.status === 'error') {
+    const tr = document.createElement('tr'), td = document.createElement('td');
+    td.colSpan = cols.length; td.className = 'l msg'; td.textContent = 'This table could not load.';
+    tr.appendChild(td); tb.replaceChildren(tr); return;
+  }
+  if (s.status !== 'ok') { tb.replaceChildren(); return; }
+  if (!s.data.length) {
+    const tr = document.createElement('tr'), td = document.createElement('td');
+    td.colSpan = cols.length; td.className = 'l msg'; td.textContent = 'Nothing matches these filters.';
+    tr.appendChild(td); tb.replaceChildren(tr); return;
+  }
+  tb.replaceChildren(...s.data.map(r => {
+    const tr = document.createElement('tr');
+    cols.forEach(([f, fmt]) => {
+      const td = document.createElement('td');
+      const plain = fmt === 'text' || fmt === 'date';
+      td.textContent = r[f] == null ? 'n/a' : FMT[fmt](plain ? r[f] : +r[f]);
+      if (plain) td.className = 'l';
+      if (fmt === 'pts' && r[f] != null) td.className = +r[f] >= 0 ? 'good' : 'bad';
+      tr.appendChild(td);
+    });
+    if (pick) {
+      tr.className = 'pick' + (cur === r[pick] ? ' sel' : (cur ? ' dim' : ''));
+      tr.tabIndex = 0;
+      const go = () => toggleParam(pick, r[pick]);
+      tr.addEventListener('click', go);
+      tr.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+    }
+    return tr;
+  }));
+});
+
+dash.draw('line', el => {
+  const s = st(el.dataset.source);
+  el.classList.toggle('dash-skeleton', s.status === 'loading');
+  if (s.status === 'error') { el.textContent = 'This chart could not load.'; return; }
+  if (s.status !== 'ok' || !s.data.length) { el.textContent = '—'; return; }
+  const p0 = dash.params(), isMetric = !!el.dataset.metric;
+  const xk = el.dataset.x, yk = isMetric ? (METRIC_NAME[p0.metric] ? p0.metric : 'impressions') : el.dataset.y, sk = el.dataset.series;
+  const f = FMT[isMetric ? METRIC_FMT[yk] : el.dataset.fmt];
+  const rows = s.data.map(d => ({x: d[xk], y: +d[yk], s: sk ? d[sk] : 'all'}));
+  const names = Array.from(new Set(rows.map(d => d.s)));
+  const xs = Array.from(new Set(rows.map(d => d.x))).sort();
+  const W = Math.max(240, el.clientWidth || 320), H = 210;
+  const ymax = d3.max(rows, d => d.y), ymin = d3.min(rows, d => d.y);
+  const pad = (ymax - ymin) * 0.15 || ymax * 0.1;
+  const y0 = el.dataset.zero === 'false' ? ymin - pad : 0;
+  const y = d3.scaleLinear().domain([y0, ymax + pad]).nice(4).range([H - 28, 8]);
+  const ticks = y.ticks(4);
+  const left = Math.max(...ticks.map(t => f(t).length)) * 6.4 + 12, right = 48;
+  const x = d3.scalePoint().domain(xs).range([left, W - right]);
+  const xpos = xs.map(v => x(v));
+  const color = i => dash.colors[i % dash.colors.length];
+  const label = isMetric ? 'Line chart of weekly ' + METRIC_NAME[yk] : (el.dataset.label || 'Line chart');
+  const svg = d3.create('svg').attr('width', W).attr('height', H).attr('viewBox', '0 0 ' + W + ' ' + H).attr('role', 'img').attr('aria-label', label);
+  svg.append('g').selectAll('line').data(ticks).join('line').attr('x1', left).attr('x2', W - right).attr('y1', t => y(t)).attr('y2', t => y(t)).style('stroke', 'var(--cds-chart-grid)');
+  const per = period(xs, p0);
+  if (per.cur.length) {
+    const half = xpos.length > 1 ? (xpos[1] - xpos[0]) / 2 : 10;
+    const x0 = Math.max(left, x(per.cur[0]) - half), x1 = Math.min(W - right, x(per.cur[per.cur.length - 1]) + half);
+    svg.append('rect').attr('x', x0).attr('y', 8).attr('width', Math.max(0, x1 - x0)).attr('height', H - 36).style('fill', color(0)).style('opacity', 0.12);
+  }
+  svg.append('g').selectAll('text').data(ticks).join('text').attr('x', left - 6).attr('y', t => y(t) + 4).attr('text-anchor', 'end').attr('class', 'ax').text(t => f(t));
+  const step = Math.ceil(xs.length / Math.max(2, Math.floor((W - left - right) / 62)));
+  svg.append('g').selectAll('text').data(xs.filter((_, i) => i % step === 0)).join('text').attr('x', v => x(v)).attr('y', H - 8).attr('text-anchor', 'middle').attr('class', 'ax').text(v => fDay(parse(v)));
+  names.forEach((n, i) => {
+    const pts = rows.filter(d => d.s === n).sort((a, b) => d3.ascending(a.x, b.x));
+    svg.append('path').attr('d', d3.line().x(d => x(d.x)).y(d => y(d.y))(pts)).style('fill', 'none').style('stroke', color(i)).style('stroke-width', 2);
+    const last = pts[pts.length - 1];
+    svg.append('circle').attr('cx', x(last.x)).attr('cy', y(last.y)).attr('r', 3.5).style('fill', color(i));
+    svg.append('text').attr('x', x(last.x) + 7).attr('y', y(last.y) + 4).attr('class', 'ax end').text(f(last.y));
+  });
+  const guide = svg.append('line').attr('y1', 8).attr('y2', H - 28).style('stroke', 'var(--cds-chart-axis)').style('display', 'none');
+  const box = document.createElement('div');
+  box.className = 'chartbox';
+  box.appendChild(svg.node());
+  const tip = tipFor(box);
+  svg.append('rect').attr('x', left).attr('y', 0).attr('width', W - left - right).attr('height', H - 28).style('fill', 'transparent').style('cursor', 'pointer')
+    .on('pointermove', ev => {
+      const [mx, my] = d3.pointer(ev);
+      const wk = xs[d3.bisectCenter(xpos, mx)];
+      guide.attr('x1', x(wk)).attr('x2', x(wk)).style('display', null);
+      const lines = [{text: 'Week of ' + fDay(parse(wk)), strong: true}].concat(rows.filter(d => d.x === wk).map(d => ({text: (sk ? d.s + ': ' : '') + f(d.y)}))).concat([{text: 'Click to select this week'}]);
+      tip.show(lines, x(wk), my);
+    })
+    .on('pointerleave', () => { guide.style('display', 'none'); tip.hide(); })
+    .on('click', ev => {
+      const wk = xs[d3.bisectCenter(xpos, d3.pointer(ev)[0])];
+      dash.setParams({range: 'custom', from: wk, to: iso(d3.utcDay.offset(parse(wk), 6))});
+    });
+  const parts = [box];
+  if (names.length > 1) {
+    const lg = document.createElement('div');
+    lg.className = 'legend';
+    names.forEach((n, i) => { const sp = document.createElement('span'), sw = document.createElement('i'); sw.style.background = color(i); sp.append(sw, n); lg.appendChild(sp); });
+    parts.push(lg);
+  }
+  el.replaceChildren(...parts);
+});
+
+dash.draw('formatbars', el => {
+  const s = st('format_perf');
+  el.classList.toggle('dash-skeleton', s.status === 'loading');
+  if (s.status === 'error') { el.textContent = 'This chart could not load.'; return; }
+  if (s.status !== 'ok') { el.textContent = '—'; return; }
+  if (!s.data.length) { el.textContent = 'Nothing matches these filters.'; return; }
+  const cur = dash.params().format || '';
+  const max = d3.max(s.data, d => +d.eng_rate);
+  const box = document.createElement('div');
+  box.className = 'chartbox';
+  box.setAttribute('role', 'group');
+  box.setAttribute('aria-label', 'Bar chart of engagement rate for each content format');
+  const tip = tipFor(box);
+  s.data.forEach(d => {
+    const r = document.createElement('div'), l = document.createElement('div'), sm = document.createElement('small'), tr = document.createElement('div'), b = document.createElement('div'), v = document.createElement('div');
+    r.className = 'brow' + (cur && cur !== d.format ? ' dim' : '');
+    r.tabIndex = 0;
+    r.setAttribute('aria-pressed', String(cur === d.format));
+    l.textContent = d.format;
+    sm.textContent = d.posts + ' posts';
+    sm.dataset.source = 'format_perf'; sm.dataset.field = 'posts'; sm.dataset.where = 'format=' + encodeURIComponent(d.format);
+    l.appendChild(sm);
+    b.className = 'bbar';
+    b.style.width = (+d.eng_rate / max * 100) + '%';
+    b.style.background = dash.colors[0];
+    tr.appendChild(b);
+    v.className = 'bval';
+    v.textContent = FMT.pct1(+d.eng_rate);
+    v.dataset.source = 'format_perf'; v.dataset.field = 'eng_rate'; v.dataset.where = 'format=' + encodeURIComponent(d.format);
+    r.append(l, tr, v);
+    r.addEventListener('pointermove', ev => {
+      const bb = box.getBoundingClientRect();
+      tip.show([{text: d.format, strong: true}, {text: FMT.int(+d.impressions) + ' impressions'}, {text: FMT.pct1(+d.share_of_posts) + ' of posts'}, {text: 'Click to filter top posts'}], ev.clientX - bb.left, ev.clientY - bb.top);
+    });
+    r.addEventListener('pointerleave', () => tip.hide());
+    r.addEventListener('click', () => toggleParam('format', d.format));
+    r.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggleParam('format', d.format); } });
+    box.appendChild(r);
+  });
+  el.replaceChildren(box);
+});
+</script>
+<script>dash.start();</script>
+</body>
+</html>

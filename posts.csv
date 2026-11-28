@@ -1,0 +1,144 @@
+post_id,post_date,week_start,platform,format,topic,impressions,engagements,link_clicks
+P007,2026-08-31,2026-08-31,Facebook,Reel,Event,6771,201,32
+P010,2026-08-31,2026-08-31,LinkedIn,Photo,Seasonal promo,3144,71,29
+P003,2026-09-01,2026-08-31,Instagram,Carousel,Customer story,6306,336,62
+P008,2026-09-02,2026-08-31,Facebook,Carousel,Customer story,5205,132,37
+P004,2026-09-03,2026-08-31,Instagram,Carousel,Product spotlight,5756,298,43
+P005,2026-09-03,2026-08-31,Facebook,Photo,Product spotlight,6186,103,46
+P001,2026-09-04,2026-08-31,Instagram,Reel,Product spotlight,9644,640,61
+P002,2026-09-05,2026-08-31,Instagram,Photo,Tips and how to,3898,119,29
+P006,2026-09-05,2026-08-31,Facebook,Photo,Product spotlight,5503,100,35
+P009,2026-09-05,2026-08-31,LinkedIn,Link,Customer story,733,7,25
+P013,2026-09-08,2026-09-07,Instagram,Carousel,Customer story,6503,345,50
+P018,2026-09-08,2026-09-07,LinkedIn,Photo,Product spotlight,1480,35,17
+P011,2026-09-10,2026-09-07,Instagram,Reel,Behind the scenes,8774,526,61
+P015,2026-09-10,2026-09-07,Facebook,Photo,Behind the scenes,3929,67,20
+P012,2026-09-11,2026-09-07,Instagram,Reel,Event,8626,496,53
+P014,2026-09-11,2026-09-07,Instagram,Carousel,Product spotlight,4859,267,44
+P017,2026-09-11,2026-09-07,Facebook,Carousel,Tips and how to,5598,132,50
+P016,2026-09-13,2026-09-07,Facebook,Photo,Customer story,3138,46,23
+P019,2026-09-13,2026-09-07,LinkedIn,Carousel,Tips and how to,2480,89,37
+P020,2026-09-13,2026-09-07,LinkedIn,Link,Tips and how to,922,10,30
+P022,2026-09-14,2026-09-14,Instagram,Carousel,Tips and how to,9097,403,67
+P023,2026-09-14,2026-09-14,Instagram,Photo,Product spotlight,5532,176,31
+P024,2026-09-15,2026-09-14,Instagram,Photo,Customer story,4182,131,25
+P025,2026-09-15,2026-09-14,Instagram,Link,Product spotlight,3666,63,98
+P030,2026-09-17,2026-09-14,Facebook,Reel,Product spotlight,8107,268,36
+P027,2026-09-18,2026-09-14,Facebook,Reel,Event,13349,401,63
+P033,2026-09-18,2026-09-14,LinkedIn,Carousel,Behind the scenes,2235,74,35
+P021,2026-09-19,2026-09-14,Instagram,Link,Customer story,4926,83,113
+P026,2026-09-19,2026-09-14,Facebook,Photo,Product spotlight,2940,42,19
+P032,2026-09-19,2026-09-14,LinkedIn,Link,Tips and how to,1255,12,37
+P028,2026-09-20,2026-09-14,Facebook,Reel,Tips and how to,6347,240,28
+P029,2026-09-20,2026-09-14,Facebook,Reel,Behind the scenes,9418,274,42
+P031,2026-09-20,2026-09-14,LinkedIn,Link,Tips and how to,1500,17,58
+P036,2026-09-21,2026-09-21,Instagram,Reel,Product spotlight,7238,442,50
+P037,2026-09-21,2026-09-21,Instagram,Carousel,Behind the scenes,5336,238,56
+P041,2026-09-21,2026-09-21,Facebook,Photo,Product spotlight,5346,81,39
+P043,2026-09-22,2026-09-21,LinkedIn,Link,Tips and how to,1317,16,51
+P035,2026-09-23,2026-09-21,Instagram,Reel,Behind the scenes,11785,678,75
+P039,2026-09-23,2026-09-21,Facebook,Photo,Product spotlight,5548,80,40
+P040,2026-09-23,2026-09-21,Facebook,Link,Behind the scenes,2894,23,55
+P044,2026-09-23,2026-09-21,LinkedIn,Carousel,Product spotlight,2170,71,23
+P042,2026-09-24,2026-09-21,LinkedIn,Carousel,Tips and how to,2266,87,26
+P034,2026-09-25,2026-09-21,Instagram,Photo,Tips and how to,6988,237,50
+P038,2026-09-25,2026-09-21,Facebook,Photo,Product spotlight,4042,76,28
+P055,2026-09-28,2026-09-28,LinkedIn,Link,Seasonal promo,2028,21,74
+P057,2026-09-28,2026-09-28,LinkedIn,Carousel,Seasonal promo,2215,81,25
+P048,2026-09-29,2026-09-28,Instagram,Reel,Behind the scenes,14717,859,98
+P049,2026-09-30,2026-09-28,Instagram,Reel,Seasonal promo,9407,646,66
+P050,2026-09-30,2026-09-28,Facebook,Photo,Behind the scenes,4964,70,35
+P056,2026-10-01,2026-09-28,LinkedIn,Carousel,Customer story,2317,81,30
+P045,2026-10-02,2026-09-28,Instagram,Photo,Customer story,6087,185,48
+P051,2026-10-02,2026-09-28,Facebook,Photo,Product spotlight,4242,76,26
+P053,2026-10-02,2026-09-28,Facebook,Photo,Seasonal promo,3168,59,23
+P054,2026-10-02,2026-09-28,Facebook,Photo,Behind the scenes,4019,62,27
+P058,2026-10-03,2026-09-28,LinkedIn,Photo,Seasonal promo,2169,49,25
+P046,2026-10-04,2026-09-28,Instagram,Reel,Customer story,13321,932,89
+P047,2026-10-04,2026-09-28,Instagram,Photo,Event,3404,90,27
+P052,2026-10-04,2026-09-28,Facebook,Photo,Tips and how to,4161,72,20
+P065,2026-10-07,2026-10-05,Facebook,Photo,Seasonal promo,3298,57,18
+P066,2026-10-07,2026-10-05,Facebook,Link,Tips and how to,2467,19,51
+P063,2026-10-08,2026-10-05,Instagram,Carousel,Tips and how to,8385,440,87
+P059,2026-10-09,2026-10-05,Instagram,Reel,Behind the scenes,14225,870,98
+P061,2026-10-09,2026-10-05,Instagram,Photo,Behind the scenes,2978,94,20
+P062,2026-10-09,2026-10-05,Instagram,Link,Tips and how to,2970,47,72
+P068,2026-10-09,2026-10-05,LinkedIn,Link,Customer story,1136,14,46
+P069,2026-10-10,2026-10-05,LinkedIn,Link,Customer story,1300,14,44
+P060,2026-10-11,2026-10-05,Instagram,Photo,Product spotlight,5073,136,38
+P064,2026-10-11,2026-10-05,Facebook,Photo,Tips and how to,3969,60,26
+P067,2026-10-11,2026-10-05,Facebook,Photo,Tips and how to,3278,61,16
+P070,2026-10-12,2026-10-12,Instagram,Photo,Customer story,6523,201,48
+P073,2026-10-12,2026-10-12,Instagram,Carousel,Customer story,7799,425,62
+P074,2026-10-12,2026-10-12,Instagram,Reel,Tips and how to,17190,982,102
+P075,2026-10-12,2026-10-12,Facebook,Photo,Behind the scenes,4674,79,32
+P080,2026-10-13,2026-10-12,LinkedIn,Link,Product spotlight,1214,13,40
+P081,2026-10-14,2026-10-12,LinkedIn,Carousel,Product spotlight,2339,80,33
+P082,2026-10-14,2026-10-12,LinkedIn,Photo,Tips and how to,1759,35,16
+P071,2026-10-15,2026-10-12,Instagram,Carousel,Seasonal promo,8445,376,70
+P078,2026-10-16,2026-10-12,Facebook,Photo,Customer story,4904,79,29
+P076,2026-10-17,2026-10-12,Facebook,Link,Behind the scenes,2062,20,42
+P079,2026-10-17,2026-10-12,Facebook,Carousel,Tips and how to,7150,200,56
+P072,2026-10-18,2026-10-12,Instagram,Carousel,Product spotlight,8731,475,76
+P077,2026-10-18,2026-10-12,Facebook,Reel,Customer story,10652,319,63
+P084,2026-10-20,2026-10-19,Instagram,Photo,Event,6373,207,37
+P088,2026-10-20,2026-10-19,Facebook,Link,Seasonal promo,2335,19,54
+P085,2026-10-22,2026-10-19,Instagram,Photo,Customer story,4621,137,32
+P083,2026-10-23,2026-10-19,Instagram,Photo,Behind the scenes,5686,157,38
+P087,2026-10-23,2026-10-19,Instagram,Carousel,Tips and how to,7793,400,63
+P091,2026-10-23,2026-10-19,LinkedIn,Photo,Seasonal promo,1258,22,11
+P092,2026-10-23,2026-10-19,LinkedIn,Carousel,Behind the scenes,2016,66,28
+P086,2026-10-24,2026-10-19,Instagram,Photo,Behind the scenes,5017,141,31
+P089,2026-10-25,2026-10-19,Facebook,Reel,Event,6604,255,37
+P090,2026-10-25,2026-10-19,Facebook,Reel,Event,8531,331,41
+P097,2026-10-26,2026-10-26,Instagram,Carousel,Product spotlight,10905,587,110
+P098,2026-10-26,2026-10-26,Instagram,Reel,Event,12492,790,68
+P103,2026-10-26,2026-10-26,Facebook,Photo,Event,6004,96,41
+P106,2026-10-26,2026-10-26,LinkedIn,Carousel,Product spotlight,3485,114,50
+P094,2026-10-27,2026-10-26,Instagram,Photo,Tips and how to,7050,221,42
+P101,2026-10-27,2026-10-26,Facebook,Link,Tips and how to,4830,44,121
+P102,2026-10-27,2026-10-26,Facebook,Photo,Seasonal promo,5909,92,31
+P099,2026-10-29,2026-10-26,Facebook,Link,Customer story,3926,30,69
+P105,2026-10-29,2026-10-26,LinkedIn,Photo,Product spotlight,1400,30,14
+P093,2026-10-30,2026-10-26,Instagram,Carousel,Product spotlight,8665,477,71
+P100,2026-10-30,2026-10-26,Facebook,Carousel,Tips and how to,6709,201,61
+P095,2026-10-31,2026-10-26,Instagram,Reel,Event,18367,1047,119
+P104,2026-10-31,2026-10-26,LinkedIn,Photo,Tips and how to,2921,61,36
+P096,2026-11-01,2026-10-26,Instagram,Reel,Behind the scenes,14855,1001,92
+P107,2026-11-02,2026-11-02,Instagram,Photo,Customer story,5475,181,32
+P114,2026-11-02,2026-11-02,Facebook,Photo,Behind the scenes,6228,117,39
+P118,2026-11-03,2026-11-02,LinkedIn,Link,Customer story,1892,21,71
+P116,2026-11-04,2026-11-02,LinkedIn,Photo,Tips and how to,2277,47,28
+P111,2026-11-05,2026-11-02,Instagram,Reel,Tips and how to,17076,1109,117
+P117,2026-11-05,2026-11-02,LinkedIn,Link,Seasonal promo,2110,26,86
+P109,2026-11-06,2026-11-02,Instagram,Link,Customer story,2931,45,82
+P115,2026-11-06,2026-11-02,Facebook,Photo,Event,5665,103,34
+P112,2026-11-07,2026-11-02,Facebook,Photo,Behind the scenes,4356,68,24
+P113,2026-11-07,2026-11-02,Facebook,Photo,Event,2530,36,17
+P108,2026-11-08,2026-11-02,Instagram,Photo,Event,5747,172,36
+P110,2026-11-08,2026-11-02,Instagram,Photo,Tips and how to,7148,233,48
+P123,2026-11-09,2026-11-09,Instagram,Carousel,Behind the scenes,7089,391,72
+P124,2026-11-09,2026-11-09,Facebook,Photo,Tips and how to,3405,59,23
+P126,2026-11-09,2026-11-09,Facebook,Carousel,Customer story,8523,237,59
+P127,2026-11-09,2026-11-09,Facebook,Photo,Seasonal promo,3675,62,25
+P121,2026-11-10,2026-11-09,Instagram,Photo,Behind the scenes,8848,244,72
+P125,2026-11-10,2026-11-09,Facebook,Photo,Tips and how to,4962,89,27
+P122,2026-11-11,2026-11-09,Instagram,Carousel,Customer story,6318,258,63
+P128,2026-11-11,2026-11-09,LinkedIn,Carousel,Behind the scenes,1888,72,25
+P129,2026-11-11,2026-11-09,LinkedIn,Carousel,Product spotlight,3480,127,51
+P120,2026-11-13,2026-11-09,Instagram,Carousel,Customer story,6317,270,57
+P131,2026-11-13,2026-11-09,LinkedIn,Photo,Event,2190,48,24
+P119,2026-11-15,2026-11-09,Instagram,Link,Product spotlight,4563,64,115
+P130,2026-11-15,2026-11-09,LinkedIn,Photo,Tips and how to,1479,32,14
+P132,2026-11-16,2026-11-16,Instagram,Reel,Customer story,17998,1254,95
+P133,2026-11-16,2026-11-16,Instagram,Photo,Seasonal promo,7570,220,45
+P138,2026-11-16,2026-11-16,Facebook,Link,Product spotlight,3258,22,74
+P141,2026-11-16,2026-11-16,LinkedIn,Link,Behind the scenes,1093,13,40
+P137,2026-11-17,2026-11-16,Facebook,Link,Product spotlight,6612,47,137
+P134,2026-11-18,2026-11-16,Instagram,Link,Customer story,3085,49,70
+P136,2026-11-18,2026-11-16,Instagram,Reel,Behind the scenes,12266,863,59
+P135,2026-11-19,2026-11-16,Instagram,Link,Customer story,4595,75,120
+P142,2026-11-19,2026-11-16,LinkedIn,Carousel,Seasonal promo,2039,60,22
+P139,2026-11-22,2026-11-16,Facebook,Link,Tips and how to,2465,18,44
+P140,2026-11-22,2026-11-16,Facebook,Carousel,Behind the scenes,4932,123,32
+P143,2026-11-22,2026-11-16,LinkedIn,Photo,Customer story,1534,36,13
