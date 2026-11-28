@@ -4,7 +4,7 @@ An interactive dashboard that answers a common reporting question: **what happen
 
 It combines weekly social and email metrics, lets you pick any period or platform, and turns the result into a plain English summary that rewrites itself with every filter.
 
-**Live demo:** [Open the dashboard](https://claude.ai/artifact/8tuLG53Y13yTCfUkGsJK6g)
+**Live demo:** [Open the dashboard](https://kritisingh96.github.io/marketing-report-dashboard/)
 
 ![Overview](screenshots/1_Overview.png)
 
